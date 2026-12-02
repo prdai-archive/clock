@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "clock",
+  "account_id": "6503f7d355399abee9e748d3100675d4",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": { "run_worker_first": ["/api/*"] },
+  "kv_namespaces": [{ "binding": "CLOCK", "id": "b7dbf6287f5e473583f92f4825e537d0" }],
+  // Slows password guessing; keyed per client IP in worker/auth.ts.
+  "ratelimits": [{ "name": "OWNER_LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }],
+  "routes": [{ "pattern": "clock.prdai.dev", "custom_domain": true }],
+  "observability": { "enabled": true }
+}
