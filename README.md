@@ -1,6 +1,6 @@
 # clock
 
-A stopwatch that logs clock-ins. Start it, and it keeps counting until you stop it, even across reloads and devices. Every stopped session lands in a history sidebar that anyone can read. Only the password holder can start or stop the clock.
+A stopwatch that logs clock-ins. Start it, and it keeps counting until you stop it, even across reloads and devices. Every stopped session lands in a history sidebar that anyone can read, under a heatmap of hours clocked per day over the last 26 weeks. Only the password holder can start or stop the clock.
 
 ![clock with the history sidebar open](docs/screenshot.png)
 
@@ -30,7 +30,7 @@ echo "PASSWORD=dev" > .dev.vars
 npm run dev
 ```
 
-The dev server runs the worker in `workerd` with a local KV, so the whole app works at the printed URL.
+The dev server runs the worker in `workerd` with a local KV, so the whole app works at the printed URL. Run `npm test` for the unit tests.
 
 ## Deploy
 

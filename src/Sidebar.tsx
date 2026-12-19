@@ -1,5 +1,6 @@
 import { useState } from "preact/hooks";
 import type { Active, Session } from "../shared/types";
+import { Activity } from "./Activity";
 import { verifyPassword } from "./api";
 import { formatDay, formatDuration, formatTime } from "./format";
 
@@ -22,6 +23,7 @@ export function Sidebar({ open, sessions, active, now, password, onPassword }: P
         <p class="muted">
           {sessions.length} sessions · {formatDuration(total)} total
         </p>
+        <Activity sessions={sessions} active={active} now={now} />
       </header>
       <div class="history">
         {active && (

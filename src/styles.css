@@ -189,3 +189,26 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .round { transition: none; }
 }
+
+.activity { margin-top: 16px; }
+.activity svg { display: block; width: 100%; height: auto; overflow: visible; }
+.activity .label { fill: var(--muted); font-size: 8px; }
+.cell { fill: var(--line); background: var(--line); }
+.cell.l1 { fill: color-mix(in srgb, var(--green) 25%, var(--surface)); background: color-mix(in srgb, var(--green) 25%, var(--surface)); }
+.cell.l2 { fill: color-mix(in srgb, var(--green) 50%, var(--surface)); background: color-mix(in srgb, var(--green) 50%, var(--surface)); }
+.cell.l3 { fill: color-mix(in srgb, var(--green) 75%, var(--surface)); background: color-mix(in srgb, var(--green) 75%, var(--surface)); }
+.cell.l4 { fill: var(--green); background: var(--green); }
+rect.cell[data-hovered="true"] { stroke: var(--text); stroke-width: 1; }
+.activity-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.activity-footer .muted { font-variant-numeric: tabular-nums; }
+.legend { display: flex; align-items: center; gap: 3px; color: var(--muted); }
+.legend .cell { display: inline-block; width: 9px; height: 9px; border-radius: 2px; }
+.legend .cell:first-child { margin-left: 3px; }
+.legend .cell:last-child { margin-right: 3px; }
