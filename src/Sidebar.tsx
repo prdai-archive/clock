@@ -1,8 +1,10 @@
 import { useState } from "preact/hooks";
-import type { Active, Session } from "../shared/types";
+import type { QuoteInput } from "../shared/quotes";
+import type { Active, Quote, Session } from "../shared/types";
 import { ActivityPanel } from "./ActivityPanel";
 import { verifyPassword } from "./api";
 import { formatDay, formatDuration, formatTime } from "./format";
+import { QuotesButton } from "./QuotesDialog";
 
 type Props = {
   open: boolean;
@@ -11,9 +13,14 @@ type Props = {
   now: number;
   password: string | null;
   onPassword: (password: string | null) => void;
+  quotes: Quote[];
+  busy: boolean;
+  onAddQuote: (input: QuoteInput) => Promise<string | null>;
+  onRemoveQuote: (id: string) => Promise<string | null>;
 };
 
-export function Sidebar({ open, sessions, active, now, password, onPassword }: Props) {
+export function Sidebar(props: Props) {
+  const { open, sessions, active, now, password, onPassword } = props;
   const total = sessions.reduce((sum, s) => sum + s.end - s.start, 0);
 
   return (
@@ -44,9 +51,17 @@ export function Sidebar({ open, sessions, active, now, password, onPassword }: P
       <ActivityPanel sessions={sessions} active={active} now={now} />
       <footer>
         {password ? (
-          <button class="link" onClick={() => onPassword(null)}>
-            Lock
-          </button>
+          <div class="owner-actions">
+            <QuotesButton
+              quotes={props.quotes}
+              busy={props.busy}
+              onAdd={props.onAddQuote}
+              onRemove={props.onRemoveQuote}
+            />
+            <button class="link" onClick={() => onPassword(null)}>
+              Lock
+            </button>
+          </div>
         ) : (
           <UnlockForm onUnlock={onPassword} />
         )}

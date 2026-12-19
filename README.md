@@ -1,6 +1,6 @@
 # clock
 
-A stopwatch that logs clock-ins. Start it, and it keeps counting until you stop it, even across reloads and devices. Every stopped session lands in a history sidebar that anyone can read, with a heatmap of hours clocked per day that expands to the full year. Only the password holder can start or stop the clock.
+A stopwatch that logs clock-ins. Start it, and it keeps counting until you stop it, even across reloads and devices. Every stopped session lands in a history sidebar that anyone can read, with a heatmap of hours clocked per day that expands to the full year. While the clock runs, a quote from your list shows under it, changing every minute. Only the password holder can start or stop the clock.
 
 ![clock with the history sidebar open](docs/screenshot.png)
 
@@ -8,17 +8,19 @@ A stopwatch that logs clock-ins. Start it, and it keeps counting until you stop 
 
 - [Preact](https://preactjs.com) and [Vite](https://vite.dev) for the page.
 - A [Hono](https://hono.dev) Cloudflare Worker for the API, serving the built page as static assets.
-- Workers KV for storage: one `active` key for the running session, one `sessions` key for the history.
+- Workers KV for storage: one `active` key for the running session, one `sessions` key for the history, one `quotes` key for the quotes.
 - A Workers rate limit binding on the password-protected routes (20 requests per minute per IP).
 
 ## API
 
 | Route | Auth | Does |
 |---|---|---|
-| `GET /api/state` | none | Returns the running session, the history, and server time |
+| `GET /api/state` | none | Returns the running session, the history, the quotes, and server time |
 | `POST /api/auth` | password | Returns `204` if the password is right |
 | `POST /api/clock/start` | password | Starts a session, `409` if one is running |
 | `POST /api/clock/stop` | password | Stops the session and adds it to the history |
+| `POST /api/quotes` | password | Adds a quote, body `{ "text": "...", "author": "..." }` (author optional) |
+| `DELETE /api/quotes/:id` | password | Deletes a quote |
 
 Send the password as `Authorization: Bearer <password>`. The worker compares it in constant time against the `PASSWORD` secret.
 
