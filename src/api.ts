@@ -29,3 +29,11 @@ export async function runAction(action: ClockAction, password: string): Promise<
 export async function verifyPassword(password: string): Promise<void> {
   await request("/api/auth", { method: "POST", headers: authHeader(password) });
 }
+
+export async function deleteSession(id: string, password: string): Promise<ClockState> {
+  const res = await request(`/api/sessions/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    headers: authHeader(password),
+  });
+  return res.json();
+}

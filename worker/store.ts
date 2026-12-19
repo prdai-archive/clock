@@ -32,3 +32,14 @@ export async function stop(kv: KVNamespace): Promise<ClockState> {
   await kv.delete(ACTIVE_KEY);
   return { ...state, active: null, sessions };
 }
+
+export class NotFoundError extends Error {}
+
+export async function removeSession(kv: KVNamespace, id: string): Promise<ClockState> {
+  const state = await readState(kv);
+  const sessions = state.sessions.filter((s) => s.id !== id);
+  if (sessions.length === state.sessions.length) throw new NotFoundError("clock-in not found");
+
+  await kv.put(SESSIONS_KEY, JSON.stringify(sessions));
+  return { ...state, sessions };
+}

@@ -27,7 +27,7 @@ export function App() {
     setSidebarOpenState(!sidebarOpen);
   };
 
-  const { state, offset, error, busy, act } = useClock(password, () => setPassword(null));
+  const { state, offset, error, busy, act, remove } = useClock(password, () => setPassword(null));
   const active = state?.active ?? null;
   const now = useNow(active !== null, offset);
 
@@ -55,6 +55,7 @@ export function App() {
         now={now}
         password={password}
         onPassword={setPassword}
+        onDelete={remove}
       />
     </div>
   );

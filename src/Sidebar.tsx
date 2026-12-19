@@ -11,9 +11,10 @@ type Props = {
   now: number;
   password: string | null;
   onPassword: (password: string | null) => void;
+  onDelete: (id: string) => void;
 };
 
-export function Sidebar({ open, sessions, active, now, password, onPassword }: Props) {
+export function Sidebar({ open, sessions, active, now, password, onPassword, onDelete }: Props) {
   const total = sessions.reduce((sum, s) => sum + s.end - s.start, 0);
 
   return (
@@ -35,7 +36,13 @@ export function Sidebar({ open, sessions, active, now, password, onPassword }: P
           <section key={day}>
             <h3>{day}</h3>
             {items.map((s) => (
-              <Row key={s.id} start={s.start} end={s.end} duration={s.end - s.start} />
+              <Row
+                key={s.id}
+                start={s.start}
+                end={s.end}
+                duration={s.end - s.start}
+                onDelete={password ? () => confirmDelete(s, onDelete) : undefined}
+              />
             ))}
           </section>
         ))}
@@ -55,15 +62,35 @@ export function Sidebar({ open, sessions, active, now, password, onPassword }: P
   );
 }
 
-function Row({ start, end, duration }: { start: number; end: number | null; duration: number }) {
+type RowProps = {
+  start: number;
+  end: number | null;
+  duration: number;
+  onDelete?: () => void;
+};
+
+function Row({ start, end, duration, onDelete }: RowProps) {
+  const range = `${formatTime(start)} – ${end === null ? "now" : formatTime(end)}`;
   return (
     <div class="row">
-      <span>
-        {formatTime(start)} – {end === null ? "now" : formatTime(end)}
+      <span>{range}</span>
+      <span class="row-end">
+        <span class="muted">{formatDuration(duration)}</span>
+        {onDelete && (
+          <button class="delete" aria-label={`Delete clock-in ${range}`} title="Delete" onClick={onDelete}>
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        )}
       </span>
-      <span class="muted">{formatDuration(duration)}</span>
     </div>
   );
+}
+
+function confirmDelete(session: Session, onDelete: (id: string) => void) {
+  const label = `${formatDay(session.start)}, ${formatTime(session.start)} – ${formatTime(session.end)}`;
+  if (confirm(`Delete the clock-in from ${label}? This can't be undone.`)) onDelete(session.id);
 }
 
 function groupByDay(sessions: Session[]): [string, Session[]][] {

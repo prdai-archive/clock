@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
 import type { ClockState } from "../shared/types";
-import { type ClockAction, fetchState, runAction, UnauthorizedError } from "./api";
+import { type ClockAction, deleteSession, fetchState, runAction, UnauthorizedError } from "./api";
 
 const POLL_MS = 30_000;
 
@@ -28,11 +28,11 @@ export function useClock(password: string | null, onUnauthorized: () => void) {
     };
   }, [apply]);
 
-  const act = async (action: ClockAction) => {
+  const run = async (call: (password: string) => Promise<ClockState>) => {
     if (!password || busy) return;
     setBusy(true);
     try {
-      apply(await runAction(action, password));
+      apply(await call(password));
     } catch (e) {
       if (e instanceof UnauthorizedError) onUnauthorized();
       setError((e as Error).message);
@@ -41,5 +41,8 @@ export function useClock(password: string | null, onUnauthorized: () => void) {
     }
   };
 
-  return { state, offset, error, busy, act };
+  const act = (action: ClockAction) => run((pw) => runAction(action, pw));
+  const remove = (id: string) => run((pw) => deleteSession(id, pw));
+
+  return { state, offset, error, busy, act, remove };
 }
