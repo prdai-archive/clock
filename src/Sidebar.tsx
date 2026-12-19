@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import type { Active, Session } from "../shared/types";
-import { Activity } from "./Activity";
+import { ActivityPanel } from "./ActivityPanel";
 import { verifyPassword } from "./api";
 import { formatDay, formatDuration, formatTime } from "./format";
 
@@ -23,7 +23,6 @@ export function Sidebar({ open, sessions, active, now, password, onPassword }: P
         <p class="muted">
           {sessions.length} sessions · {formatDuration(total)} total
         </p>
-        <Activity sessions={sessions} active={active} now={now} />
       </header>
       <div class="history">
         {active && (
@@ -42,6 +41,7 @@ export function Sidebar({ open, sessions, active, now, password, onPassword }: P
         ))}
         {sessions.length === 0 && !active && <p class="muted">No clock-ins yet.</p>}
       </div>
+      <ActivityPanel sessions={sessions} active={active} now={now} />
       <footer>
         {password ? (
           <button class="link" onClick={() => onPassword(null)}>

@@ -1,6 +1,6 @@
 # clock
 
-A stopwatch that logs clock-ins. Start it, and it keeps counting until you stop it, even across reloads and devices. Every stopped session lands in a history sidebar that anyone can read, under a heatmap of hours clocked per day over the last 26 weeks. Only the password holder can start or stop the clock.
+A stopwatch that logs clock-ins. Start it, and it keeps counting until you stop it, even across reloads and devices. Every stopped session lands in a history sidebar that anyone can read, with a heatmap of hours clocked per day that expands to the full year. Only the password holder can start or stop the clock.
 
 ![clock with the history sidebar open](docs/screenshot.png)
 

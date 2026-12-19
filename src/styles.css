@@ -190,7 +190,6 @@ main {
   .sidebar, .round { transition: none; }
 }
 
-.activity { margin-top: 16px; }
 .activity svg { display: block; width: 100%; height: auto; overflow: visible; }
 .activity .label { fill: var(--muted); font-size: 8px; }
 .cell { fill: var(--line); background: var(--line); }
@@ -204,11 +203,57 @@ rect.cell[data-hovered="true"] { stroke: var(--text); stroke-width: 1; }
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
-  font-size: 12px;
+  margin-top: 10px;
+  font-size: 13px;
 }
-.activity-footer .muted { font-variant-numeric: tabular-nums; }
-.legend { display: flex; align-items: center; gap: 3px; color: var(--muted); }
-.legend .cell { display: inline-block; width: 9px; height: 9px; border-radius: 2px; }
+.activity-footer .muted { font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend { display: flex; flex: none; align-items: center; gap: 3px; color: var(--muted); font-size: 12px; }
+.legend .cell { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
 .legend .cell:first-child { margin-left: 3px; }
 .legend .cell:last-child { margin-right: 3px; }
+
+.activity-panel { padding: 14px 20px 16px; border-top: 1px solid var(--line); }
+.activity-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.activity-panel h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+.icon:hover { color: var(--text); background: var(--gray-bg); }
+
+.activity-dialog {
+  width: min(920px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+}
+.activity-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+.activity-dialog-body { padding: 20px 24px 24px; }
+.activity-dialog .activity-head { align-items: flex-start; margin-bottom: 20px; }
+.activity-dialog h2 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
+.activity-dialog .muted { font-size: 14px; }
+.activity-dialog .activity-grid { overflow-x: auto; }
+.activity-dialog .activity-grid svg { min-width: 640px; }
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.97); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .activity-dialog[open] { animation: pop 200ms var(--ease); }
+}
