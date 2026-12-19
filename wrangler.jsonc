@@ -9,5 +9,15 @@
   // Slows password guessing; keyed per client IP in worker/auth.ts.
   "ratelimits": [{ "name": "OWNER_LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }],
   "routes": [{ "pattern": "clock.prdai.dev", "custom_domain": true }],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // A second, fully separate instance: its own worker, KV and rate limit.
+  // Build and deploy it with `npm run deploy:dulain`.
+  "env": {
+    "dulain": {
+      "name": "dulain-clock",
+      "kv_namespaces": [{ "binding": "CLOCK", "id": "316b5fad57db42efab9bfdda1f50f1ca" }],
+      "ratelimits": [{ "name": "OWNER_LIMITER", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }],
+      "routes": [{ "pattern": "dulain-clock.prdai.dev", "custom_domain": true }]
+    }
+  }
 }
