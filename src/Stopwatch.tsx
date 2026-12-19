@@ -1,7 +1,6 @@
-import type { Active, Quote } from "../shared/types";
+import type { Active } from "../shared/types";
 import type { ClockAction } from "./api";
 import { formatStopwatch } from "./format";
-import { QuoteTicker } from "./QuoteTicker";
 
 const MINUTE_MS = 60_000;
 const RING_RADIUS = 48;
@@ -9,13 +8,12 @@ const RING_RADIUS = 48;
 type Props = {
   active: Active | null;
   now: number;
-  quotes: Quote[];
   canControl: boolean;
   busy: boolean;
   onAction: (action: ClockAction) => void;
 };
 
-export function Stopwatch({ active, now, quotes, canControl, busy, onAction }: Props) {
+export function Stopwatch({ active, now, canControl, busy, onAction }: Props) {
   const elapsed = active ? now - active.start : 0;
 
   return (
@@ -36,7 +34,6 @@ export function Stopwatch({ active, now, quotes, canControl, busy, onAction }: P
       ) : (
         <p class="hint">{active ? "Clocked in" : "Not clocked in"}</p>
       )}
-      {active && <QuoteTicker quotes={quotes} now={now} />}
     </div>
   );
 }

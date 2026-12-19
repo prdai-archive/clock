@@ -1,4 +1,3 @@
-import type { QuoteInput } from "../shared/quotes";
 import type { ClockState } from "../shared/types";
 
 export type ClockAction = "start" | "stop";
@@ -29,21 +28,4 @@ export async function runAction(action: ClockAction, password: string): Promise<
 
 export async function verifyPassword(password: string): Promise<void> {
   await request("/api/auth", { method: "POST", headers: authHeader(password) });
-}
-
-export async function addQuote(input: QuoteInput, password: string): Promise<ClockState> {
-  const res = await request("/api/quotes", {
-    method: "POST",
-    headers: { ...authHeader(password), "Content-Type": "application/json" },
-    body: JSON.stringify(input),
-  });
-  return res.json();
-}
-
-export async function deleteQuote(id: string, password: string): Promise<ClockState> {
-  const res = await request(`/api/quotes/${encodeURIComponent(id)}`, {
-    method: "DELETE",
-    headers: authHeader(password),
-  });
-  return res.json();
 }

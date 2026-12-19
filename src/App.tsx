@@ -27,21 +27,14 @@ export function App() {
     setSidebarOpenState(!sidebarOpen);
   };
 
-  const { state, offset, error, busy, act, quotes } = useClock(password, () => setPassword(null));
+  const { state, offset, error, busy, act } = useClock(password, () => setPassword(null));
   const active = state?.active ?? null;
   const now = useNow(active !== null, offset);
 
   return (
     <div class="layout">
       <main>
-        <Stopwatch
-          active={active}
-          now={now}
-          quotes={state?.quotes ?? []}
-          canControl={password !== null}
-          busy={busy}
-          onAction={act}
-        />
+        <Stopwatch active={active} now={now} canControl={password !== null} busy={busy} onAction={act} />
         {error && <p class="error">{error}</p>}
       </main>
       <button
@@ -62,10 +55,6 @@ export function App() {
         now={now}
         password={password}
         onPassword={setPassword}
-        quotes={state?.quotes ?? []}
-        busy={busy}
-        onAddQuote={quotes.add}
-        onRemoveQuote={quotes.remove}
       />
     </div>
   );
