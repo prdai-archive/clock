@@ -2,7 +2,21 @@
 
 A stopwatch that logs clock-ins. Start it, and it keeps counting until you stop it, even across reloads and devices. Every stopped session lands in a history sidebar that anyone can read, with a heatmap of hours clocked per day that expands to the full year. Only the password holder can start or stop the clock.
 
-![clock with the history sidebar open](docs/screenshot.png)
+![clock running, with the history sidebar and activity heatmap open](docs/screenshot.png)
+
+Expanded, the heatmap reads like a GitHub contribution graph. Hover a day for its total.
+
+![full-year activity heatmap](docs/activity.png)
+
+On a phone the history slides over the clock.
+
+<p>
+  <img src="docs/mobile.png" alt="clock running on a phone" width="280">
+  &nbsp;
+  <img src="docs/mobile-history.png" alt="history and heatmap on a phone" width="280">
+</p>
+
+<sub>Screenshots use made-up sessions.</sub>
 
 ## Stack
 
