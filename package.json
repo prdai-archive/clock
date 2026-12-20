@@ -8,6 +8,7 @@
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
     "deploy:dulain": "CLOUDFLARE_ENV=dulain npm run build && wrangler deploy",
+    "deploy:oshan": "CLOUDFLARE_ENV=oshan npm run build && wrangler deploy",
     "test": "vitest run"
   },
   "dependencies": {
