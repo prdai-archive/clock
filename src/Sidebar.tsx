@@ -32,20 +32,26 @@ export function Sidebar({ open, sessions, active, now, password, onPassword, onD
             <Row start={active.start} end={null} duration={now - active.start} />
           </section>
         )}
-        {groupByDay(sessions).map(([day, items]) => (
-          <section key={day}>
-            <h3>{day}</h3>
-            {items.map((s) => (
-              <Row
-                key={s.id}
-                start={s.start}
-                end={s.end}
-                duration={s.end - s.start}
-                onDelete={password ? () => confirmDelete(s, onDelete) : undefined}
-              />
-            ))}
-          </section>
-        ))}
+        {groupByDay(sessions).map(([day, items]) => {
+          const dayTotal = items.reduce((sum, s) => sum + s.end - s.start, 0);
+          return (
+            <section key={day}>
+              <h3 class="day-head">
+                <span>{day}</span>
+                <span class="day-total">{formatDuration(dayTotal)}</span>
+              </h3>
+              {items.map((s) => (
+                <Row
+                  key={s.id}
+                  start={s.start}
+                  end={s.end}
+                  duration={s.end - s.start}
+                  onDelete={password ? () => confirmDelete(s, onDelete) : undefined}
+                />
+              ))}
+            </section>
+          );
+        })}
         {sessions.length === 0 && !active && <p class="muted">No clock-ins yet.</p>}
       </div>
       <ActivityPanel sessions={sessions} active={active} now={now} />

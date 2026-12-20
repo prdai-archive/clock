@@ -144,6 +144,17 @@ main {
   letter-spacing: 0.04em;
   color: var(--muted);
 }
+.history .day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.history .day-total {
+  text-transform: none;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
 .row {
   display: flex;
   justify-content: space-between;
