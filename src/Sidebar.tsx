@@ -28,6 +28,7 @@ export type DayGroup = {
 export function Sidebar({ open, sessions, active, offset, password, onPassword, onDelete }: Props) {
   const total = useMemo(() => sessions.reduce((sum, s) => sum + s.end - s.start, 0), [sessions]);
   const groups = useMemo(() => groupByDay(sessions, active), [sessions, active]);
+  const today = formatDay(Date.now() + offset);
 
   return (
     <aside class="sidebar" data-open={open} aria-hidden={!open} inert={!open}>
@@ -40,6 +41,7 @@ export function Sidebar({ open, sessions, active, offset, password, onPassword, 
           <DaySection
             key={group.day}
             group={group}
+            defaultOpen={group.day === today || group.active !== null}
             offset={offset}
             onDelete={password ? (s) => confirmDelete(s, onDelete) : undefined}
           />
@@ -89,12 +91,13 @@ const MiniDial = ({ size, delay }: { size: number; delay: number }) => (
 
 type DaySectionProps = {
   group: DayGroup;
+  defaultOpen: boolean;
   offset: number;
   onDelete?: (session: Session) => void;
 };
 
-function DaySection({ group, offset, onDelete }: DaySectionProps) {
-  const [expanded, setExpanded] = useState(false);
+function DaySection({ group, defaultOpen, offset, onDelete }: DaySectionProps) {
+  const [expanded, setExpanded] = useState(defaultOpen);
   const now = useNow(group.active !== null, offset, SECOND_MS);
   const liveElapsed = group.active ? Math.max(0, now - group.active.start) : 0;
   const dialDelay = useMemo(
