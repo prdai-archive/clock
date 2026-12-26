@@ -137,46 +137,6 @@ main {
 
 .history { flex: 1; overflow-y: auto; padding: 12px 20px 20px; }
 
-.live-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 2px 0 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #0a0a0c;
-  border: 1px solid var(--line);
-  font-variant-numeric: tabular-nums;
-}
-.live-card-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.live-card-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.live-card-range {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text);
-  line-height: 1.3;
-}
-.live-card-sub {
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.3;
-}
-.live-card-time {
-  flex: none;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--orange);
-}
 .mini-dial {
   flex: none;
   display: block;
@@ -225,6 +185,19 @@ main {
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
+.day-total.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--orange);
+}
+.day-total.live .mini-dial {
+  transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+}
+.day-head[aria-expanded="true"] .day-total.live .mini-dial {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.7);
+}
 
 .day-collapse {
   display: grid;
@@ -259,6 +232,25 @@ main {
   transition: background-color 180ms var(--ease);
 }
 .row:has(.delete):hover { background: rgb(255 255 255 / 0.05); }
+
+.row.live-row { padding-left: 8px; }
+.row-live-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.live-gutter {
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.row.live-row .row-duration {
+  color: var(--orange);
+  font-weight: 500;
+}
 
 .row-duration {
   flex: none;
@@ -341,7 +333,7 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sidebar, .round, .day-head, .chevron, .day-collapse, .row, .row-duration, .delete { transition: none; }
+  .sidebar, .round, .day-head, .chevron, .day-collapse, .day-total.live .mini-dial, .row, .row-duration, .delete { transition: none; }
   .mini-dial .arc { animation: none; stroke-dashoffset: 12; }
 }
 
