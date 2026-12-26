@@ -1,6 +1,6 @@
 # clock
 
-A stopwatch that logs clock-ins. Start it, and it keeps counting until you stop it, even across reloads and devices. Every stopped session lands in a history sidebar that anyone can read, with a heatmap of hours clocked per day that expands to the full year. Only the password holder can start or stop the clock.
+A stopwatch that logs clock-ins. Start it, and it keeps counting until you stop it, even across reloads and devices. Sessions land in a read-only history sidebar collapsed by day with daily totals, alongside a heatmap of hours clocked per day that expands to the full year. Only the password holder can start, stop, or delete clock-ins.
 
 ![clock running, with the history sidebar and activity heatmap open](docs/screenshot.png)
 
@@ -33,6 +33,7 @@ On a phone the history slides over the clock.
 | `POST /api/auth` | password | Returns `204` if the password is right |
 | `POST /api/clock/start` | password | Starts a session, `409` if one is running |
 | `POST /api/clock/stop` | password | Stops the session and adds it to the history |
+| `DELETE /api/sessions/:id` | password | Deletes a recorded session, `404` if unknown |
 
 Send the password as `Authorization: Bearer <password>`. The worker compares it in constant time against the `PASSWORD` secret.
 
