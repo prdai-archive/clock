@@ -14,6 +14,12 @@ type Props = {
   onDelete: (id: string) => void;
 };
 
+export type DayGroup = {
+  day: string;
+  total: number;
+  items: Session[];
+};
+
 export function Sidebar({ open, sessions, active, now, password, onPassword, onDelete }: Props) {
   const total = sessions.reduce((sum, s) => sum + s.end - s.start, 0);
 
@@ -27,24 +33,17 @@ export function Sidebar({ open, sessions, active, now, password, onPassword, onD
       </header>
       <div class="history">
         {active && (
-          <section>
+          <section class="now">
             <h3>Now</h3>
             <Row start={active.start} end={null} duration={now - active.start} />
           </section>
         )}
-        {groupByDay(sessions).map(([day, items]) => (
-          <section key={day}>
-            <h3>{day}</h3>
-            {items.map((s) => (
-              <Row
-                key={s.id}
-                start={s.start}
-                end={s.end}
-                duration={s.end - s.start}
-                onDelete={password ? () => confirmDelete(s, onDelete) : undefined}
-              />
-            ))}
-          </section>
+        {groupByDay(sessions).map((group) => (
+          <DaySection
+            key={group.day}
+            group={group}
+            onDelete={password ? (s) => confirmDelete(s, onDelete) : undefined}
+          />
         ))}
         {sessions.length === 0 && !active && <p class="muted">No clock-ins yet.</p>}
       </div>
@@ -61,6 +60,60 @@ export function Sidebar({ open, sessions, active, now, password, onPassword, onD
     </aside>
   );
 }
+
+type DaySectionProps = {
+  group: DayGroup;
+  onDelete?: (session: Session) => void;
+};
+
+function DaySection({ group, onDelete }: DaySectionProps) {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <section class="day">
+      <h3 class="day-heading">
+        <button
+          type="button"
+          class="day-head"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((was) => !was)}
+        >
+          <span class="day-label">
+            <ChevronIcon />
+            <span>{group.day}</span>
+          </span>
+          <span class="day-total">{formatDuration(group.total)}</span>
+        </button>
+      </h3>
+      {expanded && (
+        <div class="day-rows">
+          {group.items.map((s) => (
+            <Row
+              key={s.id}
+              start={s.start}
+              end={s.end}
+              duration={s.end - s.start}
+              onDelete={onDelete ? () => onDelete(s) : undefined}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+const ChevronIcon = () => (
+  <svg class="chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+    <path
+      d="M6 3.5L10.5 8L6 12.5"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+);
 
 type RowProps = {
   start: number;
@@ -93,13 +146,20 @@ function confirmDelete(session: Session, onDelete: (id: string) => void) {
   if (confirm(`Delete the clock-in from ${label}? This can't be undone.`)) onDelete(session.id);
 }
 
-function groupByDay(sessions: Session[]): [string, Session[]][] {
-  const groups = new Map<string, Session[]>();
+export function groupByDay(sessions: Session[]): DayGroup[] {
+  const groups = new Map<string, DayGroup>();
   for (const s of sessions) {
     const day = formatDay(s.start);
-    groups.set(day, [...(groups.get(day) ?? []), s]);
+    const duration = s.end - s.start;
+    const existing = groups.get(day);
+    if (existing) {
+      existing.total += duration;
+      existing.items.push(s);
+    } else {
+      groups.set(day, { day, total: duration, items: [s] });
+    }
   }
-  return [...groups];
+  return [...groups.values()];
 }
 
 function UnlockForm({ onUnlock }: { onUnlock: (password: string) => void }) {
