@@ -1,19 +1,22 @@
 import { useRef } from "preact/hooks";
 import type { Active, Session } from "../shared/types";
 import { Activity } from "./Activity";
+import { useNow } from "./useNow";
 
 // Few enough weeks that the cells stay big in the 340px sidebar.
 const SIDEBAR_WEEKS = 16;
 // A full year, like GitHub's contribution graph.
 const EXPANDED_WEEKS = 53;
+const MINUTE_MS = 60_000;
 
 type Props = {
   sessions: Session[];
   active: Active | null;
-  now: number;
+  offset: number;
 };
 
-export function ActivityPanel({ sessions, active, now }: Props) {
+export function ActivityPanel({ sessions, active, offset }: Props) {
+  const now = useNow(active !== null, offset, MINUTE_MS);
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
   const open = () => {

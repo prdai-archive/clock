@@ -1,14 +1,17 @@
-import { useState } from "preact/hooks";
+import { useMemo, useState } from "preact/hooks";
 import type { Active, Session } from "../shared/types";
 import { ActivityPanel } from "./ActivityPanel";
 import { verifyPassword } from "./api";
 import { formatDay, formatDuration, formatTime } from "./format";
+import { useNow } from "./useNow";
+
+const SECOND_MS = 1000;
 
 type Props = {
   open: boolean;
   sessions: Session[];
   active: Active | null;
-  now: number;
+  offset: number;
   password: string | null;
   onPassword: (password: string | null) => void;
   onDelete: (id: string) => void;
@@ -20,8 +23,9 @@ export type DayGroup = {
   items: Session[];
 };
 
-export function Sidebar({ open, sessions, active, now, password, onPassword, onDelete }: Props) {
-  const total = sessions.reduce((sum, s) => sum + s.end - s.start, 0);
+export function Sidebar({ open, sessions, active, offset, password, onPassword, onDelete }: Props) {
+  const total = useMemo(() => sessions.reduce((sum, s) => sum + s.end - s.start, 0), [sessions]);
+  const groups = useMemo(() => groupByDay(sessions), [sessions]);
 
   return (
     <aside class="sidebar" data-open={open} aria-hidden={!open} inert={!open}>
@@ -32,13 +36,8 @@ export function Sidebar({ open, sessions, active, now, password, onPassword, onD
         </p>
       </header>
       <div class="history">
-        {active && (
-          <section class="now">
-            <h3>Now</h3>
-            <Row start={active.start} end={null} duration={now - active.start} />
-          </section>
-        )}
-        {groupByDay(sessions).map((group) => (
+        {active && <NowRow start={active.start} offset={offset} />}
+        {groups.map((group) => (
           <DaySection
             key={group.day}
             group={group}
@@ -47,7 +46,7 @@ export function Sidebar({ open, sessions, active, now, password, onPassword, onD
         ))}
         {sessions.length === 0 && !active && <p class="muted">No clock-ins yet.</p>}
       </div>
-      <ActivityPanel sessions={sessions} active={active} now={now} />
+      <ActivityPanel sessions={sessions} active={active} offset={offset} />
       <footer>
         {password ? (
           <button class="link" onClick={() => onPassword(null)}>
@@ -58,6 +57,30 @@ export function Sidebar({ open, sessions, active, now, password, onPassword, onD
         )}
       </footer>
     </aside>
+  );
+}
+
+const MINUTE_MS = 60_000;
+
+function NowRow({ start, offset }: { start: number; offset: number }) {
+  const now = useNow(true, offset, SECOND_MS);
+  const elapsed = Math.max(0, now - start);
+  const initialDelay = useMemo(() => -((Math.max(0, Date.now() + offset - start) % MINUTE_MS) / 1000), [start, offset]);
+
+  return (
+    <section class="live-card" aria-label="Current session">
+      <div class="live-card-left">
+        <svg class="mini-dial" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+          <circle class="track" cx="8" cy="8" r="6" />
+          <circle class="arc" cx="8" cy="8" r="6" style={{ animationDelay: `${initialDelay}s` }} />
+        </svg>
+        <div class="live-card-meta">
+          <span class="live-card-range">{formatTime(start)} – now</span>
+          <span class="live-card-sub">Current session</span>
+        </div>
+      </div>
+      <span class="live-card-time">{formatDuration(elapsed)}</span>
+    </section>
   );
 }
 
@@ -85,19 +108,21 @@ function DaySection({ group, onDelete }: DaySectionProps) {
           <span class="day-total">{formatDuration(group.total)}</span>
         </button>
       </h3>
-      {expanded && (
+      <div class="day-collapse" data-open={expanded} aria-hidden={!expanded} inert={!expanded}>
         <div class="day-rows">
-          {group.items.map((s) => (
-            <Row
-              key={s.id}
-              start={s.start}
-              end={s.end}
-              duration={s.end - s.start}
-              onDelete={onDelete ? () => onDelete(s) : undefined}
-            />
-          ))}
+          <div class="day-rows-inner">
+            {group.items.map((s) => (
+              <Row
+                key={s.id}
+                start={s.start}
+                end={s.end}
+                duration={s.end - s.start}
+                onDelete={onDelete ? () => onDelete(s) : undefined}
+              />
+            ))}
+          </div>
         </div>
-      )}
+      </div>
     </section>
   );
 }
@@ -117,26 +142,24 @@ const ChevronIcon = () => (
 
 type RowProps = {
   start: number;
-  end: number | null;
+  end: number;
   duration: number;
   onDelete?: () => void;
 };
 
 function Row({ start, end, duration, onDelete }: RowProps) {
-  const range = `${formatTime(start)} – ${end === null ? "now" : formatTime(end)}`;
+  const range = `${formatTime(start)} – ${formatTime(end)}`;
   return (
     <div class="row">
       <span>{range}</span>
-      <span class="row-end">
-        <span class="muted">{formatDuration(duration)}</span>
-        {onDelete && (
-          <button class="delete" aria-label={`Delete clock-in ${range}`} title="Delete" onClick={onDelete}>
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            </svg>
-          </button>
-        )}
-      </span>
+      <span class="row-duration muted">{formatDuration(duration)}</span>
+      {onDelete && (
+        <button class="delete" aria-label={`Delete clock-in ${range}`} title="Delete" onClick={onDelete}>
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }

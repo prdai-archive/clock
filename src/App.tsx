@@ -3,7 +3,6 @@ import { Sidebar } from "./Sidebar";
 import { Stopwatch } from "./Stopwatch";
 import { load, save } from "./storage";
 import { useClock } from "./useClock";
-import { useNow } from "./useNow";
 
 const PASSWORD_KEY = "clock.password";
 const SIDEBAR_KEY = "clock.sidebar";
@@ -29,12 +28,11 @@ export function App() {
 
   const { state, offset, error, busy, act, remove } = useClock(password, () => setPassword(null));
   const active = state?.active ?? null;
-  const now = useNow(active !== null, offset);
 
   return (
     <div class="layout">
       <main>
-        <Stopwatch active={active} now={now} canControl={password !== null} busy={busy} onAction={act} />
+        <Stopwatch active={active} offset={offset} canControl={password !== null} busy={busy} onAction={act} />
         {error && <p class="error">{error}</p>}
       </main>
       <button
@@ -52,7 +50,7 @@ export function App() {
         open={sidebarOpen}
         sessions={state?.sessions ?? []}
         active={active}
-        now={now}
+        offset={offset}
         password={password}
         onPassword={setPassword}
         onDelete={remove}
